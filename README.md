@@ -2,7 +2,9 @@
 
 Public release candidate; see [Control Channel Monitor](docs/CONTROL-MONITOR.en.md) for documented limits and tests.
 
-**0.99.1 — Control Channel Monitor RC (test)** | [Português](README.pt-BR.md)
+[Voice Channel Monitor](docs/VOICE-MONITOR.en.md) — existing lab build, upgrade and operator acceptance confirmed; protocol-specific RF coverage and clean installation remain pending.
+
+**0.99.2 — Voice Channel Monitor RC (lab)** | [Português](README.pt-BR.md)
 
 Independent digital-voice decoder integration for **OpenWebRX+ 1.2.133
 and 1.2.134 on Debian 13 (trixie)**. It adds NEO modes alongside the native
