@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 plugin="$PWD"
 src="${1:-/opt/dsd-neo-src}"
 deps="${2:-/opt/dsd-neo-runtime/deps}"
-prefix="${3:-/opt/dsd-neo-control-runtime-v0.99.1}"
+prefix="${3:-/opt/dsd-neo-control-runtime-v0.99.2}"
 commit=d2f02d879de8e135577a4864c8c90cdcbb75eb0c
 [[ "$prefix" == /* && "$prefix" != "/" && "$prefix" != "/opt/dsd-neo-runtime" ]] || { echo "Invalid isolated prefix"; exit 1; }
 [[ ! -e "$prefix" && ! -L "$prefix" ]] || { echo "Refusing to overwrite existing prefix: $prefix"; exit 1; }
@@ -18,6 +18,7 @@ git -C "$src" archive "$commit" | tar -xf - -C "$work/source"
 python3 "$plugin/patch_tetra_monitor.py" "$work/source"
 python3 "$plugin/patch_tetra_network.py" "$work/source"
 python3 "$plugin/patch_control_monitor.py" "$work/source"
+python3 "$plugin/patch_voice_monitor.py" "$work/source"
 export PKG_CONFIG_PATH="$deps/lib/pkgconfig:$deps/lib64/pkgconfig"
 export CMAKE_PREFIX_PATH="$deps"
 export LD_LIBRARY_PATH="$deps/lib:$deps/lib64"
@@ -51,7 +52,7 @@ python3 - "$binary" "$commit" <<'PYCONTROL'
 from pathlib import Path
 import sys,hashlib,json
 p=Path(sys.argv[1])
-p.with_name(p.name+".owrx-control.json").write_text(json.dumps({"sha256":hashlib.sha256(p.read_bytes()).hexdigest(),"commit":sys.argv[2],"schema":1},indent=2)+"\n")
+p.with_name(p.name+".owrx-control.json").write_text(json.dumps({"sha256":hashlib.sha256(p.read_bytes()).hexdigest(),"commit":sys.argv[2],"schema":1,"channels_schema":1},indent=2)+"\n")
 PYCONTROL
 echo "TETRA monitor binary ready: $binary"
 echo "Original runtimes untouched. Build source remains under $work"
