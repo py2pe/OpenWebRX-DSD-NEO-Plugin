@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.99.2 RC — Voice Channel Monitor
+- Bounded channel announcement telemetry in the isolated AUTO DETECT runtime; no automatic retuning.
+- P25 checked grants and IDEN-based frequency/slot resolution; DMR checked Tier III, Connect Plus and single-block Cap+ group status; clear TETRA allocations (not necessarily voice).
+- Unknown mappings remain unresolved; age of an announcement does not prove channel occupancy.
+- Full isolated runtime build and authenticated synthetic silence probes passed on the existing OpenWebRX+ 1.2.134 lab. Upgrade from v0.99.1, integrity/registry checks and service startup passed; operator accepted the result. Protocol-specific RF evidence, real concurrent sessions and clean Debian 13 installation remain pending.
+
 ## 0.99.1 — Control Channel Monitor (release candidate)
 - Add isolated control monitor runtime, schema 1 checked evidence and network identity.
 - Detect DMR Tier III TSCC, P25 FDMA TSBK, P25 TDMA LCCH and TETRA main carrier.
