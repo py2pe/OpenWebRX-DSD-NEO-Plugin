@@ -84,3 +84,29 @@ A v0.13 foi confirmada pelo operador para DMR, P25 P1 e TETRA, com
 retorno a zero processos; teste RF com um decoder por vez. Não implica
 homologação de quatro sessões simultâneas nem ausência de vazamento
 em teste prolongado. Bootstrap integral e instalação limpa pendentes.
+
+v0.99.1-rc — pacote privado de homologação — 27/12/2026
+97/97 testes Python em cada revisão fixada do OpenWebRX+ 1.2.133 e 1.2.134,
+sem skips. 10/10 scripts Node em cada matriz. Sintaxe shell validada.
+Arquivos utilizados: modos, DSP, feature, versão e index.html dos commits
+fixados de OpenWebRX+, e os arquivos C/H integrais necessários aos patches
+e harnesses obtidos do commit fixado do DSD-NEO. Não foi feito checkout ou
+build completo de todos os fontes upstream neste ambiente.
+10 testes Python adicionais em relação à 0.99.0: oito de evidência, um de
+patch com harness C compilado (-std=c11 -Wall -Wextra -Werror), um de
+Protocol Lock e expiração com processo sintético. O teste do painel JS
+foi estendido para validar o novo objeto. Os testes antigos permanecem,
+com atualização da expectativa de cache de versão.
+Bootstrap --dry-run: passou; plano inclui quatro runtimes separados.
+Não compilado DSD-NEO integral; API real, RF, quatro usuários reais,
+navegador real, bootstrap Debian 13 e rollback real ainda pendentes.
+Nenhuma publicação ou modificação de servidor operacional.
+
+Aceite parcial em campo — 27/12/2026
+Build integral do runtime isolado concluído pelo operador. Probes IQ TETRA,
+API schema 2 e Control schema 1 em -fa/-fT sobre silêncio passaram.
+Atualização da v0.13.0 em OpenWebRX+ 1.2.134 concluída. Screenshot confirmou
+canal P25 FDMA, identidade recebida, mensagens válidas e Protocol Lock.
+Sem publicação de captura, frequência ou identificadores de rede.
+Instalação limpa, demais protocolos de controle e regressão RF prolongada
+continuam pendentes.
