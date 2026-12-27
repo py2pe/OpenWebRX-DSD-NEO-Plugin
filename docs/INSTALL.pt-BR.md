@@ -1,4 +1,4 @@
-# Instalação, atualização e rollback (0.99.2 RC)
+# Instalação, atualização e rollback (1.0.0)
 
 ## Pré-requisitos
 Debian 13, OpenWebRX+ 1.2.133 ou 1.2.134, SDR e áudio originais funcionando,
@@ -23,13 +23,13 @@ reversível. Preserva o estado anterior do serviço após sucesso; se estava
 inativo, inicie manualmente. Falhas podem deixar builds parciais.
 Desinstalar o plugin não reverte pacotes apt ou builds.
 
-## Atualização a partir de 0.13.0 / 0.99.0 / 0.99.1 (LAB)
-Anote caminhos e parâmetros originais. Extraia a RC em outro diretório.
-Antes de desinstalar a versão anterior, compile o monitor isolado no diretório novo:
+## Atualização a partir de 0.13.0 / 0.99.0 / 0.99.1 / 0.99.2
+Anote caminhos e parâmetros originais. Extraia a versão estável em outro diretório.
+Somente para versões anteriores à 0.99.2, antes de desinstalar a versão anterior, compile o monitor isolado no diretório novo:
 ```bash
 sudo bash build-control-monitor.sh /opt/dsd-neo-src /opt/dsd-neo-runtime/deps
 ```
-Só prossiga após os probes da compilação.
+Só prossiga após os probes da compilação. Quem usa 0.99.2 pode manter a instalação atual ou atualizar reutilizando /opt/dsd-neo-control-runtime-v0.99.2; não execute bootstrap nem recompile.
 No diretório da versão anterior:
 ```bash
 sudo bash check.sh
