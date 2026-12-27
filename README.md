@@ -1,6 +1,8 @@
 # OpenWebRX-DSD-NEO-Plugin
 
-**0.99.0 — Release Candidate** | [Português](README.pt-BR.md)
+Public release candidate; see [Control Channel Monitor](docs/CONTROL-MONITOR.en.md) for documented limits and tests.
+
+**0.99.1 — Control Channel Monitor RC (test)** | [Português](README.pt-BR.md)
 
 Independent digital-voice decoder integration for **OpenWebRX+ 1.2.133
 and 1.2.134 on Debian 13 (trixie)**. It adds NEO modes alongside the native
@@ -19,7 +21,7 @@ following or encryption bypass tool.
 | D-STAR NEO | Mono, callsign/call panel, D-PRS diagnostics | Confirmed |
 | TETRA NEO | Selected mono call, four physical slot indicators, network and quality panels | Confirmed; not four independent audio streams |
 | dPMR NEO | Mono, call panel | Panel confirmed; RF pending |
-| AUTO DETECT | Silent fixed-channel diagnostic, manual mode selection | Operation confirmed; per-protocol RF coverage pending |
+| AUTO DETECT | Silent fixed-channel diagnostic, control panel, manual mode selection | P25 FDMA control and Protocol Lock field-confirmed; remaining control protocols pending |
 
 M17 remains available in the original OpenWebRX; no NEO M17 mode included.
 GPS is not a universal location decoder. DMR/P25 positions require explicit
@@ -45,7 +47,7 @@ sudo bash doctor.sh
 ```
 
 Bootstrap fetches pinned source, installs apt build dependencies and compiles
-three isolated decoder variants under /opt. It refuses existing runtime paths.
+four isolated decoder variants under /opt. It refuses existing runtime paths.
 It does not add apt repositories or signing keys. If a trusted OpenWebRX+
 repository is configured and the exact package version is available,
 `--owrx-package-version EXACT_APT_VERSION` can install the absent host
@@ -78,7 +80,7 @@ perform RF tests. Default session limit is four; host client/SDR limits apply.
   shell syntax and transactional installer tests: see [test runner](ci/run-tests.sh).
 - CI source pins: [SOURCE-PINS](docs/SOURCE-PINS.md).
 - Clean host bootstrap, four real RF sessions and long-duration RF soak still
-  require validation. The GitHub workflow is prepared, not yet executed remotely.
+  require validation. See GitHub Actions for the current remote CI result.
 - Retuning within the same NEO mode may require switching FM → NEO to renew
   the session / prevent stale GPS attribution.
 - Compatible versions are explicitly allowlisted; review upstream changes
