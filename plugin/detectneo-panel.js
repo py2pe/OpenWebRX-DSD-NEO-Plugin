@@ -43,6 +43,32 @@ function renderControl(c){
   el("div",labels[k]+": "+v,box);
  });
  el("div","Receive-only · diagnostic mode",box);
+ renderChannels(c,box);
+}
+function renderChannels(c,box){
+ if(!Array.isArray(c.channels))return;
+ var rows=c.channels.filter(function(r){
+  if(!r||!Number.isInteger(r.kind)||r.kind<1||r.kind>5||!Number.isInteger(r.channel)||r.channel<0||r.channel>65534||
+     !Number.isInteger(r.slot)||r.slot<0||r.slot>15||!Number.isInteger(r.slots)||r.slots<0||r.slots>4||
+     !Number.isInteger(r.hz)||r.hz<0||r.hz>6000000000||!Number.isInteger(r.age_ms)||r.age_ms<0||r.age_ms>120000)return false;
+  return c.protocol==="TETRA"?r.kind===5:c.protocol==="DMR"?r.kind>=2&&r.kind<=4:r.kind===1;
+ }).slice(0,24);
+ var section=css(el("div","",box),"border-top:1px solid #43675a;margin-top:8px;padding-top:8px");
+ css(el("strong",c.protocol==="TETRA"?"CHANNEL ALLOCATION MONITOR":"VOICE CHANNEL MONITOR",section),"color:#72e4a4;font-size:13px");
+ if(!rows.length){el("div","Aguardando anúncios válidos de canais",section);return;}
+ var table=css(el("table","",section),"width:100%;font-size:11px;margin-top:5px;text-align:left;table-layout:auto");
+ var head=el("tr","",table);
+ ["Canal","Frequência","TS","Anúncio"].forEach(function(t){el("th",t,head);});
+ rows.forEach(function(r){
+  var tr=el("tr","",table), name={1:"P25",2:"LPCN",3:"LCN",4:"LSN",5:"TETRA"}[r.kind];
+  var ch=r.kind===1?r.channel.toString(16).toUpperCase().padStart(4,"0"):String(r.channel);
+  el("td",name+" "+ch,tr);
+  el("td",r.hz?(r.hz/1e6).toFixed(5)+" MHz":"Não resolvida",tr);
+  var ts=r.kind===5?"0x"+r.slot.toString(16).toUpperCase():r.slot?String(r.slot):r.slots===1?"FDMA":"—";
+  el("td",ts,tr);
+  css(el("td",r.age_ms<=10000?"Recente":Math.floor(r.age_ms/1000)+"s atrás",tr),"color:"+(r.age_ms<=10000?"#72e4a4":"#a7b5bd"));
+ });
+ css(el("div","Anúncios observados; não comprovam voz ativa ou canal livre. Sem mudança de sintonia.",section),"font-size:10px;color:#a9b7c0;margin-top:5px");
 }
 function message(evt){
  if(mode!=="auto-neo"||!panel||typeof evt.data!=="string")return;
