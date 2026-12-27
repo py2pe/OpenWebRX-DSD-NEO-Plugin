@@ -38,6 +38,16 @@ assert.equal(control.children.length,1);
 assert.equal(control.children[0].children[0].textContent,"CONTROL CHANNEL");
 send({...valid,frequency,control:{protocol:"DMR",role:"control",evidence:"dmr_signal",frames:3,age_ms:0}});
 assert.equal(control.children.length,0);
+function allText(n){return [n.textContent,...n.children.map(allText)].join(" ");}
+send({...valid,frequency,control:{protocol:"P25 P1",role:"control",evidence:"p25_tsbk",frames:4,age_ms:0,channels:[
+ {kind:1,channel:0x1001,slot:1,slots:2,hz:410000000,age_ms:2000},
+ {kind:1,channel:0x1002,slot:0,slots:0,hz:0,age_ms:15000},
+ {kind:5,channel:2,slot:1,slots:0,hz:420000000,age_ms:1}
+]}});
+assert.match(allText(control),/VOICE CHANNEL MONITOR/);
+assert.match(allText(control),/410.00000 MHz/);
+assert.match(allText(control),/Não resolvida/);
+assert.doesNotMatch(allText(control),/420.00000 MHz/);
 now+=4000;tick();assert.equal(results.children.length,0);
 assert.equal(control.children.length,0);
 mode="nfm";tick();assert.equal(panel.style.display,"none");
