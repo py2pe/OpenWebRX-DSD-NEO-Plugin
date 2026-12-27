@@ -1,9 +1,9 @@
-# Publication checklist — v0.99.2 RC
+# Publication checklist — v1.0.0 stable
 
-- [x] Preserve the published v0.99.1 tag.
-- [x] Build separate runtime and pass authenticated synthetic probes.
-- [x] Upgrade existing OpenWebRX+ 1.2.134 lab; integrity and service checks.
-- [x] Operator acceptance to publish the RC.
-- [ ] Detailed RF validation across DMR, P25 and TETRA; manual audio/GPS and real concurrent sessions.
-- [ ] Clean installation on Debian 13 and rollback/soak tests.
+- [x] Preserve all previously published release tags.
+- [x] Isolated runtime build and authenticated synthetic probes.
+- [x] Existing lab upgrade: OpenWebRX+ 1.2.134.
+- [x] Clean Debian 13 bootstrap: OpenWebRX+ 1.2.133; operator reports working installation.
+- [x] Operator acceptance and authorization for first stable release.
+- [ ] Detailed RF validation across protocols, manual audio/GPS, four real concurrent sessions, rollback and soak tests.
 - No user site recordings, live network IDs, GPS registry or credentials.
