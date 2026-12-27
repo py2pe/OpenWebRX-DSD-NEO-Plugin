@@ -1,4 +1,4 @@
-# Instalação, atualização e rollback (0.99.1 RC)
+# Instalação, atualização e rollback (0.99.2 RC)
 
 ## Pré-requisitos
 Debian 13, OpenWebRX+ 1.2.133 ou 1.2.134, SDR e áudio originais funcionando,
@@ -23,7 +23,7 @@ reversível. Preserva o estado anterior do serviço após sucesso; se estava
 inativo, inicie manualmente. Falhas podem deixar builds parciais.
 Desinstalar o plugin não reverte pacotes apt ou builds.
 
-## Atualização a partir de 0.13.0 / 0.99.0 (LAB)
+## Atualização a partir de 0.13.0 / 0.99.0 / 0.99.1 (LAB)
 Anote caminhos e parâmetros originais. Extraia a RC em outro diretório.
 Antes de desinstalar a versão anterior, compile o monitor isolado no diretório novo:
 ```bash
