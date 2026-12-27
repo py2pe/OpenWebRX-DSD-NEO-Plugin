@@ -32,6 +32,13 @@ send({...valid,frequency:frequency+1,results:[]});assert.equal(results.children.
 frequency+=6250;tick();now+=1000;send(valid);assert.equal(results.children.length,0);
 send({...valid,frequency,phase:"tetra",results:[{protocol:"TETRA",level:3}]});
 assert.equal(results.children[0].children[0].textContent,"TETRA");
+const control=find("detect-neo-control");
+send({...valid,frequency,control:{protocol:"DMR",role:"control",evidence:"dmr_tscc",frames:3,age_ms:0,network:{color_code:0}}});
+assert.equal(control.children.length,1);
+assert.equal(control.children[0].children[0].textContent,"CONTROL CHANNEL");
+send({...valid,frequency,control:{protocol:"DMR",role:"control",evidence:"dmr_signal",frames:3,age_ms:0}});
+assert.equal(control.children.length,0);
 now+=4000;tick();assert.equal(results.children.length,0);
+assert.equal(control.children.length,0);
 mode="nfm";tick();assert.equal(panel.style.display,"none");
 console.log("AUTO DETECT panel, ranking, mode/frequency isolation and expiration: OK");
