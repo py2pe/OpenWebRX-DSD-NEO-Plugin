@@ -1,4 +1,4 @@
-# Instalação, atualização e rollback (0.99.0 RC)
+# Instalação, atualização e rollback (0.99.1 RC)
 
 ## Pré-requisitos
 Debian 13, OpenWebRX+ 1.2.133 ou 1.2.134, SDR e áudio originais funcionando,
@@ -23,8 +23,13 @@ reversível. Preserva o estado anterior do serviço após sucesso; se estava
 inativo, inicie manualmente. Falhas podem deixar builds parciais.
 Desinstalar o plugin não reverte pacotes apt ou builds.
 
-## Atualização a partir de 0.13
+## Atualização a partir de 0.13.0 / 0.99.0 (LAB)
 Anote caminhos e parâmetros originais. Extraia a RC em outro diretório.
+Antes de desinstalar a versão anterior, compile o monitor isolado no diretório novo:
+```bash
+sudo bash build-control-monitor.sh /opt/dsd-neo-src /opt/dsd-neo-runtime/deps
+```
+Só prossiga após os probes da compilação.
 No diretório da versão anterior:
 ```bash
 sudo bash check.sh
@@ -42,8 +47,8 @@ sudo bash doctor.sh
 ```
 Interrompa se ocorrer conflito. Reaproveite caminhos ou opções customizadas
 `--binary`, `--p25p2-binary`, `--tetra-binary`, `--max-sessions`,
-`--nxdn-gain-db` e `--no-metadata`. Não recompile. Pressione Ctrl+F5.
-Preserve cadastro GPS e diretório v0.13.
+`--nxdn-gain-db` e `--no-metadata`. Não recompile os três runtimes manuais. Pressione Ctrl+F5.
+Preserve cadastro GPS e diretório da versão anterior.
 
 ## Desinstalação / rollback
 No diretório da versão instalada, execute uninstall.sh sem --apply, pare
