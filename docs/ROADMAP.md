@@ -14,7 +14,8 @@
 - v0.11.0: detector validado pelo operador como funcionando; cobertura por protocolo não documentada.
 - v0.12.0: revisão GPS e diagnósticos, operador informou funcionamento; cobertura RF por formato permanece incompleta.
 - v0.13.0: estabilidade, teste sintético de quatro sessões, doctor e bootstrap; DMR/P25 P1/TETRA e retorno a zero confirmados em RF pelo operador; quatro sessões reais, homologação prolongada e bootstrap integral pendentes.
-- v0.99.0: release candidate preparada com documentação bilingue, CI e créditos; publicação e instalação limpa pendentes.
+- v0.99.0: release candidate publicada; instalação limpa pendente.
+- v0.99.1: release candidate Control Channel Monitor; build completo, atualização do laboratório e P25 FDMA em RF confirmados. Instalação limpa e demais testes RF pendentes.
 
 ## Entregas planejadas
 | Versão | Entrega |
@@ -24,6 +25,7 @@
 | 0.12 | Revisão GPS multiprotocolo; pacote experimental para homologação RF |
 | 0.13 | Entregue experimentalmente: estabilidade, sessões simultâneas, diagnóstico e bootstrap; teste real pendente |
 | 0.99 | Release candidate no GitHub, documentação PT/EN, CI e instalação limpa |
+| 0.99.1 | Monitor de controle, quarto runtime isolado e painel AUTO DETECT; testes reais pendentes |
 | 1.0 | Estável após aceite da instalação limpa pelo operador |
 
 M17 NEO excluído do escopo, sem remover M17 original.
@@ -48,7 +50,7 @@ exige refatoração upstream e não bloqueia v1.0.
 - Histórico, tags, changelog, README PT/EN, licenças e créditos.
 - Sem dados de rede do operador, registros GPS, chaves, credenciais.
 - Instalador reproduzível para Debian 13, versões/commits fixados, dry-run,
-  rollback, dependências, três runtimes isolados, check, teste CI.
+  rollback, dependências, quatro runtimes isolados, check, teste CI.
 - Release candidate pública somente após revisão; instalação num servidor
   novo sem arquivos atuais, validação de áudio, metadata, reboot, rollback
   e simultaneidade antes da tag v1.0.
