@@ -217,7 +217,7 @@ def make_plan(root, binary, channels, max_sessions, enable_metadata=True, regist
         if "detectneo-panel.js" in src or "dpmrneo-panel.js" in src or "dsdneo-compact.css" in src or "tetraneo-panel.js" in src or "dstarneo-panel.js" in src or "ysfneo-panel.js" in src or "nxdnneo-panel.js" in src or "dsdneo-panel.js" in src or "p25neo-panel.js" in src or "dsdneo-gps-ui.js" in src:
             raise ValueError("existing frontend plugin marker")
         plan["htdocs/index.html"] = one(src, r'^([ \t]*)<script src="static/plugins\.js"></script>[ \t]*$',
-            lambda m: '\n' + m[1] + '<link rel="stylesheet" href="static/dsdneo-compact.css?v=0.99.1" />\n' + m[1] + '<script src="static/dsdneo-gps-ui.js?v=0.99.1"></script>\n' + m[1] + '<script src="static/dsdneo-panel.js?v=0.99.1"></script>\n' + m[1] + '<script src="static/p25neo-panel.js?v=0.99.1"></script>\n' + m[1] + '<script src="static/nxdnneo-panel.js?v=0.99.1"></script>\n' + m[1] + '<script src="static/ysfneo-panel.js?v=0.99.1"></script>\n' + m[1] + '<script src="static/dstarneo-panel.js?v=0.99.1"></script>\n' + m[1] + '<script src="static/tetraneo-panel.js?v=0.99.1"></script>\n' + m[1] + '<script src="static/dpmrneo-panel.js?v=0.99.1"></script>\n' + m[1] + '<script src="static/detectneo-panel.js?v=0.99.1"></script>').encode()
+            lambda m: '\n' + m[1] + '<link rel="stylesheet" href="static/dsdneo-compact.css?v=0.99.2" />\n' + m[1] + '<script src="static/dsdneo-gps-ui.js?v=0.99.2"></script>\n' + m[1] + '<script src="static/dsdneo-panel.js?v=0.99.2"></script>\n' + m[1] + '<script src="static/p25neo-panel.js?v=0.99.2"></script>\n' + m[1] + '<script src="static/nxdnneo-panel.js?v=0.99.2"></script>\n' + m[1] + '<script src="static/ysfneo-panel.js?v=0.99.2"></script>\n' + m[1] + '<script src="static/dstarneo-panel.js?v=0.99.2"></script>\n' + m[1] + '<script src="static/tetraneo-panel.js?v=0.99.2"></script>\n' + m[1] + '<script src="static/dpmrneo-panel.js?v=0.99.2"></script>\n' + m[1] + '<script src="static/detectneo-panel.js?v=0.99.2"></script>').encode()
         plan["htdocs/dsdneo-gps-ui.js"] = read_regular(HERE / "plugin/dsdneo-gps-ui.js")
         plan["htdocs/dsdneo-panel.js"] = read_regular(HERE / "plugin/dsdneo-panel.js")
         plan["htdocs/p25neo-panel.js"] = read_regular(HERE / "plugin/p25neo-panel.js")
@@ -387,7 +387,7 @@ def status(args):
     binary = Path(manifest["binary"])
     binary_ok = binary.is_file() and digest(binary.read_bytes()) == manifest["binary_sha256"]
     print("DSD-NEO binary:", "unchanged" if binary_ok else "missing/changed")
-    if manifest.get("plugin_version") in ("0.5.2","0.5.3","0.6.0","0.6.1","0.7.0","0.8.0","0.9.0","0.9.1","0.9.2","0.9.3","0.10.0","0.11.0","0.12.0","0.13.0","0.99.0","0.99.1") and not args.offline_tree:
+    if manifest.get("plugin_version") in ("0.5.2","0.5.3","0.6.0","0.6.1","0.7.0","0.8.0","0.9.0","0.9.1","0.9.2","0.9.3","0.10.0","0.11.0","0.12.0","0.13.0","0.99.0","0.99.1","0.99.2") and not args.offline_tree:
         try:
             sys.path.insert(0, str(HERE / "plugin"))
             from dsd_neo_registry import read_registry
@@ -463,12 +463,12 @@ def install(args):
     control_binary=None
     control_hash=None
     if not args.no_metadata:
-        control_binary=Path(args.control_binary or (binary if args.offline_tree else "/opt/dsd-neo-control-runtime-v0.99.1/bin/dsd-neo")).resolve()
+        control_binary=Path(args.control_binary or (binary if args.offline_tree else "/opt/dsd-neo-control-runtime-v0.99.2/bin/dsd-neo")).resolve()
         control_hash=tetra_check(control_binary,args.offline_tree)
         detect_check(control_binary)
         if not args.offline_tree:
             proof=json.loads(read_regular(control_binary.with_name(control_binary.name+".owrx-control.json")))
-            if proof.get("sha256")!=control_hash or proof.get("schema")!=1 or proof.get("commit")!="d2f02d879de8e135577a4864c8c90cdcbb75eb0c":
+            if proof.get("sha256")!=control_hash or proof.get("schema")!=1 or proof.get("channels_schema")!=1 or proof.get("commit")!="d2f02d879de8e135577a4864c8c90cdcbb75eb0c":
                 raise ValueError("invalid control monitor proof; run build-control-monitor.sh")
     target_version = version_check(args.root)
     plan = make_plan(args.root, binary, args.output_channels, args.max_sessions, not args.no_metadata, args.registry, p2_binary, args.nxdn_gain_db, tetra_binary, control_binary)
@@ -486,7 +486,7 @@ def install(args):
         # Stage all backups atomically as a directory; no source changes before manifest.
         stage = Path(tempfile.mkdtemp(prefix=".dsd-neo-stage-", dir=args.state.parent))
         manifest = dict(root=str(args.root), binary=str(binary), binary_sha256=binary_hash,
-                        version=target_version, plugin_version="0.99.1", p25p2_binary=str(p2_binary), p25p2_sha256=p2_hash, tetra_binary=str(tetra_binary), tetra_sha256=tetra_hash, control_binary=str(control_binary) if control_binary else None, control_sha256=control_hash, files={})
+                        version=target_version, plugin_version="0.99.2", p25p2_binary=str(p2_binary), p25p2_sha256=p2_hash, tetra_binary=str(tetra_binary), tetra_sha256=tetra_hash, control_binary=str(control_binary) if control_binary else None, control_sha256=control_hash, files={})
         try:
             for rel, data in plan.items():
                 original = originals[rel]
