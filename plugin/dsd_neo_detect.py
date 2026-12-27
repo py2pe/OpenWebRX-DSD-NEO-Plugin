@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Bounded, read-only protocol diagnosis. No audio, GPS, IDs or retuning."""
 import logging
+import os
+import secrets
 import queue
 import socket
 import subprocess
@@ -9,7 +11,8 @@ import time
 
 from csdr.module import AutoStartModule
 from csdr.module.dsd_neo import DsdNeoModule, _LIMIT, available_tetra, decoder_env
-from csdr.module.dsd_neo_config import TETRA_BINARY, ENABLE_METADATA
+from csdr.module.dsd_neo_config import CONTROL_BINARY, ENABLE_METADATA
+from csdr.module.dsd_neo_control import ControlEvidence
 from csdr.module.dsd_neo_meta import Telemetry
 from pycsdr.types import Format
 
@@ -25,7 +28,7 @@ LABELS = {"DMR":"DMR","P25p1":"P25 P1","P25p2":"P25 P2","NXDN":"NXDN",
 
 
 def available_detect():
-    return ENABLE_METADATA and available_tetra()
+    return ENABLE_METADATA and available_tetra() and os.path.isfile(CONTROL_BINARY) and os.access(CONTROL_BINARY, os.X_OK)
 
 
 class Evidence:
@@ -91,10 +94,12 @@ class DetectNeoModule(DsdNeoModule):
     def __init__(self):
         self._queue = queue.Queue(maxsize=12)
         self._generation = 0
+        self._session = secrets.token_hex(8)
         self._results = {}
         self._phase = "auto"
         self._status = "starting"
         self._token = None
+        self._control = None
         self._overflow = threading.Event()
         super().__init__(1)
 
@@ -111,13 +116,15 @@ class DetectNeoModule(DsdNeoModule):
                 self._generation += 1
                 self._hold = time.monotonic()+1
                 self._results.clear()
+                self._control = None
                 self._token = None
                 self._status = "starting"
 
     def _snapshot(self):
         with self._meta_guard:
-            data=dict(protocol="DSD-NEO-DETECT", frequency=self._dial, status=self._status,
-                      phase=self._phase, results=[dict(v) for v in self._results.values()])
+            data=dict(protocol="DSD-NEO-DETECT", frequency=self._dial, session=self._session, generation=self._generation, status=self._status,
+                      phase=self._phase, results=[dict(v) for v in self._results.values()],
+                      control=self._control.snapshot() if self._control and self._status=="connected" else None)
         self._write_meta(data)
 
     def start(self):
@@ -185,16 +192,23 @@ class DetectNeoModule(DsdNeoModule):
                 return
             self._phase,self._status,self._token=phase,"starting",token
             evidence=Evidence(phase,self._results)
+            control=ControlEvidence(freq)
+            self._control=control
             # Copy previous stage evidence; never share mutable state across generations.
             evidence.results={k:dict(v) for k,v in self._results.items()}
         def status(s,_):
             with self._meta_guard:
                 if self._token is token:
                     self._status=s
+                    if s!="connected": control.clear()
         def consume(msg):
             with self._meta_guard:
                 if self._token is token and not self._overflow.is_set():
                     evidence.consume(msg)
+                    if msg.get("type")=="system":
+                        control.consume(msg,evidence.sync if (evidence.sync=="TETRA")==(phase=="tetra") else None)
+                        c=control.snapshot()
+                        if c and c["role"]=="control": evidence.record(c["protocol"],3)
                     self._results.update({k:dict(v) for k,v in evidence.results.items()})
         proc=meta=conn=None
         self._drain()
@@ -205,7 +219,7 @@ class DetectNeoModule(DsdNeoModule):
                 server.listen(1)
                 server.settimeout(.2)
                 meta=Telemetry(status,profile="AUTO",publish_detect=consume)
-                cmd=[TETRA_BINARY,"--no-config","--frontend","none",flag,"-i",
+                cmd=[CONTROL_BINARY,"--no-config","--frontend","none",flag,"-i",
                      f"iqtcp:127.0.0.1:{server.getsockname()[1]}:72000:cf32:{freq}","-o","-"]+meta.args()
                 proc=subprocess.Popen(cmd,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,
                                       stderr=subprocess.DEVNULL,env=decoder_env())
@@ -227,7 +241,11 @@ class DetectNeoModule(DsdNeoModule):
                 self._overflow.clear()
                 deadline=time.monotonic()+seconds
                 next_tick=0
-                while self._current(generation) and proc.poll() is None and time.monotonic()<deadline:
+                while self._current(generation) and proc.poll() is None:
+                    with self._meta_guard:
+                        c=control.snapshot()
+                        locked=c is not None and c["role"]=="control" and self._status=="connected"
+                    if time.monotonic()>=deadline and not locked: break
                     if self._overflow.is_set():
                         raise OSError("IQ queue saturated")
                     now=time.monotonic()
@@ -244,12 +262,14 @@ class DetectNeoModule(DsdNeoModule):
             with self._meta_guard:
                 if self._token is token:
                     self._status="probe_error"
+                    self._control=None
             self._snapshot()
             self._stopped.wait(.5)
         finally:
             with self._meta_guard:
                 if self._token is token:
                     self._token=None
+                    self._control=None
             if conn is not None: conn.close()
             if meta is not None: meta.stop()
             self._terminate(proc)
@@ -281,6 +301,7 @@ class DetectNeoModule(DsdNeoModule):
         self._stopped.set()
         with self._meta_guard:
             self._token=None
+            self._control=None
         if self.reader is not None:
             self.reader.stop()
         for t in self._threads:
