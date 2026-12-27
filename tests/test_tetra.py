@@ -93,7 +93,7 @@ class TetraInstallTests(unittest.TestCase):
         self.assertIn('AnalogMode("tetra-neo", "TETRA NEO"',modes)
         index=(self.root/"htdocs/index.html").read_text()
         self.assertIn("tetraneo-panel.js",index)
-        self.assertIn("dsdneo-compact.css?v=0.99.2",index)
+        self.assertIn("dsdneo-compact.css?v=1.0.0",index)
         css=(self.root/"htdocs/dsdneo-compact.css").read_text()
         self.assertIn(".openwebrx-section:not(.closed)",css)
         self.assertIn("overflow-y: auto",css)
