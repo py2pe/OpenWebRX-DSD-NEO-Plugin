@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 (function(){
 "use strict";
-var panel,body,freq,status,phase,results,toggle,socket,mode,tuned,last=0,ignore=0;
+var panel,body,freq,status,phase,results,control,toggle,socket,mode,tuned,last=0,ignore=0,generation=-1,session=null;
 var names={"DMR":"DMR NEO","P25 P1":"P25 NEO P1","P25 P2":"P25 NEO P2","NXDN":"NXDN NEO 48 / 96","dPMR":"dPMR NEO","D-STAR":"D-STAR NEO","YSF":"YSF NEO","TETRA":"TETRA NEO"};
 var levels={1:"Indício de sincronismo",2:"Chamada reconhecida",3:"Validação do decodificador"};
 function el(tag,text,p){var n=document.createElement(tag);n.textContent=text;if(p)p.appendChild(n);return n;}
@@ -16,19 +16,44 @@ function build(){
  body=el("div","",panel);
  status=css(el("div","Aguardando telemetria",body),"font-size:11px;color:#a9b7c0");
  phase=css(el("strong","",body),"display:block;color:#9ecae1;margin:8px 0");
+ control=el("div","",body);control.id="detect-neo-control";
  results=el("div","",body);results.id="detect-neo-results";
  css(el("div","Selecione manualmente o modo sugerido. Diagnóstico sem áudio; sinais curtos podem passar despercebidos.",body),"font-size:11px;color:#a9b7c0;margin-top:8px;line-height:1.4");
  toggle.addEventListener("click",function(){var hide=body.style.display!=="none";body.style.display=hide?"none":"block";toggle.textContent=hide?"+":"−";});
 }
-function reset(t){last=0;if(!panel)return;status.textContent=t;phase.textContent="";results.textContent="Nenhum protocolo identificado";}
+function reset(t){last=0;if(!panel)return;status.textContent=t;phase.textContent="";control.textContent="";results.textContent="Nenhum protocolo identificado";}
+var proofs={"DMR":["dmr_tscc","dmr_signal"],"P25 P1":["p25_tsbk"],"P25 P2":["p25_lcch"],"TETRA":["tetra_main"]};
+var labels={color_code:"Color Code",system_code:"System Code",network:"Network (raw)",site:"Site (raw)",rest_lsn:"Announced Rest LSN",free_lcn:"Announced Free LCN",nac:"NAC",wacn:"WACN",system_id:"System ID",rfss:"RFSS",lra:"LRA",mcc:"MCC",mnc:"MNC",colour_code:"Colour Code",location_area:"Location Area",control_hz:"Control frequency",tdma_capable:"TDMA capability"};
+function renderControl(c){
+ control.textContent="";
+ if(!c||!Object.prototype.hasOwnProperty.call(proofs,c.protocol)||!proofs[c.protocol].includes(c.evidence)||
+    c.role!==(c.evidence==="dmr_signal"?"control_signaling":"control")||
+    !Number.isInteger(c.frames)||c.frames<2||c.frames>4294967295||!Number.isInteger(c.age_ms)||c.age_ms<0||c.age_ms>7000)return;
+ var box=css(el("div","",control),"border:1px solid #41865d;background:#172b24;border-radius:6px;padding:8px;margin:8px 0");
+ css(el("strong",c.role==="control"?"CONTROL CHANNEL":"CONTROL SIGNALING",box),"color:#72e4a4;font-size:15px");
+ var types={1:"DMR Tier III",2:"DMR Capacity Plus",3:"DMR Connect Plus",4:"DMR Hytera XPT"};
+ var n=c.network&&typeof c.network==="object"?c.network:{};
+ el("div",c.protocol==="DMR"?(n.dmr_trunk===1&&n.dmr_capmax===true?"DMR Tier III · Capacity Max":types[n.dmr_trunk]||"DMR"):c.protocol==="P25 P1"?"P25 FDMA":c.protocol==="P25 P2"?"P25 TDMA LCCH":"TETRA Main Control Carrier",box);
+ el("div","Validated messages: "+c.frames,box);
+ Object.keys(labels).forEach(function(k){
+  var v=n[k];if(k==="tdma_capable"){if(v===true)el("div",labels[k]+": decoder reported",box);return;}
+  if(!Number.isInteger(v)||v<0||v>6000000000)return;
+  if(k==="control_hz")v=(v/1e6).toFixed(5)+" MHz";
+  else if(k==="wacn"||k==="nac"||k==="system_id")v=v.toString(16).toUpperCase().padStart(k==="wacn"?5:3,"0");
+  el("div",labels[k]+": "+v,box);
+ });
+ el("div","Receive-only · diagnostic mode",box);
+}
 function message(evt){
  if(mode!=="auto-neo"||!panel||typeof evt.data!=="string")return;
  var obj;try{obj=JSON.parse(evt.data);}catch(_){return;}
  var v=obj&&obj.value;
  if(!v||obj.type!=="metadata"||v.protocol!=="DSD-NEO-DETECT"||v.frequency!==tuned||!Number.isFinite(tuned)||Date.now()<ignore)return;
+ if(typeof v.session==="string"&&/^[0-9a-f]{16}$/.test(v.session)&&Number.isInteger(v.generation)){if(v.session!==session){session=v.session;generation=-1;}if(v.generation<generation)return;generation=v.generation;}
  last=Date.now();
+ renderControl(v.status==="connected"?v.control:null);
  status.textContent=({connected:"Telemetria conectada",starting:"Iniciando etapa",reconnecting:"Reconectando",unavailable:"Detector indisponível ou limite de sessões",probe_error:"Falha na etapa; nova tentativa"})[v.status]||"Telemetria indisponível";
- phase.textContent=v.phase==="tetra"?"ETAPA 2 / 2 · TETRA":"ETAPA 1 / 2 · MULTIPROTOCOLO";
+ phase.textContent=v.control&&v.control.role==="control"&&v.status==="connected"?"PROTOCOL LOCK":v.phase==="tetra"?"ETAPA 2 / 2 · TETRA":"ETAPA 1 / 2 · MULTIPROTOCOLO";
  var list=Array.isArray(v.results)?v.results.filter(function(x){return x&&Object.prototype.hasOwnProperty.call(names,x.protocol)&&Number.isInteger(x.level)&&x.level>=1&&x.level<=3;}).slice(0,8):[];
  list.sort(function(a,b){return b.level-a.level;});
  results.textContent="";
@@ -47,12 +72,13 @@ function tick(){
  try{var d=UI.getDemodulator();m=d?d.get_modulation():"";f=Number(UI.getFrequency());}catch(_){return;}
  var on=m==="auto-neo";if(on&&!panel)build();
  if(panel){panel.style.display=on?"block":"none";
+  if(mode!==m){generation=-1;session=null;}
   if(mode!==m||tuned!==f){reset("Aguardando nova análise");ignore=Date.now()+750;}
   if(on){freq.textContent=Number.isFinite(f)?(f/1e6).toFixed(5)+" MHz":"";if(last&&Date.now()-last>3500)reset("Sem atualização");}
  }
  mode=m;tuned=f;
  var n=typeof ws!=="undefined"?ws:null;
- if(n!==socket){if(socket)socket.removeEventListener("message",message);socket=n;if(socket)socket.addEventListener("message",message);reset("Aguardando telemetria");}
+ if(n!==socket){generation=-1;session=null;if(socket)socket.removeEventListener("message",message);socket=n;if(socket)socket.addEventListener("message",message);reset("Aguardando telemetria");}
 }
 window.addEventListener("load",function(){window.setInterval(tick,250);});
 }());
