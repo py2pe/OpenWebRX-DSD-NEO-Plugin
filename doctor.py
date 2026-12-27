@@ -61,6 +61,7 @@ def main():
         return 1
     manifest=json.loads(STATE.read_text())
     binaries={Path(manifest[key]).resolve() for key in ("binary","p25p2_binary","tetra_binary")}
+    if manifest.get("control_binary"): binaries.add(Path(manifest["control_binary"]).resolve())
     limit=config_limit(Path(manifest["root"])/"csdr/module/dsd_neo_config.py")
     pid=service()
     print(f"Plugin {manifest['plugin_version']} | OpenWebRX+ {manifest['version']} | session limit {limit}",flush=True)
