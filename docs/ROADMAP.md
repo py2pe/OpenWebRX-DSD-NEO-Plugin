@@ -26,7 +26,7 @@
 | 0.13 | Entregue experimentalmente: estabilidade, sessões simultâneas, diagnóstico e bootstrap; teste real pendente |
 | 0.99 | Release candidate no GitHub, documentação PT/EN, CI e instalação limpa |
 | 0.99.1 | Monitor de controle, quarto runtime isolado e painel AUTO DETECT; testes reais pendentes |
-| 1.0 | Estável após aceite da instalação limpa pelo operador |
+| 1.0 | Primeira release estável: instalação limpa em Debian 13 / OpenWebRX+ 1.2.133 aprovada pelo operador |
 
 M17 NEO excluído do escopo, sem remover M17 original.
 Gerenciamento de chaves e evolução de telemetria criptográfica ficam para
