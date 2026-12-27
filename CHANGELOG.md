@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0 — First stable release
+- Promote the operator-approved 0.99.2 baseline following successful full clean bootstrap on Debian 13 / OpenWebRX+ 1.2.133 and existing-lab upgrade on 1.2.134.
+- Update release metadata, browser asset cache version and bilingual documentation; retain the tested decoder runtime paths, source pins, audio, GPS, session isolation and diagnostic behavior.
+- Detailed protocol-specific RF, four real concurrent sessions, rollback and long-duration soak remain formal validation items.
+
 ## 0.99.2 RC — Voice Channel Monitor
 - Bounded channel announcement telemetry in the isolated AUTO DETECT runtime; no automatic retuning.
 - P25 checked grants and IDEN-based frequency/slot resolution; DMR checked Tier III, Connect Plus and single-block Cap+ group status; clear TETRA allocations (not necessarily voice).
