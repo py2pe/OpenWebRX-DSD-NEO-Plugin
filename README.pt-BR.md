@@ -1,6 +1,8 @@
 # OpenWebRX-DSD-NEO-Plugin
 
-**0.99.0 — Release Candidate** | [English](README.md)
+Release candidate pública; consulte [Control Channel Monitor](docs/CONTROL-MONITOR.pt-BR.md) para detalhes e limitações.
+
+**0.99.1 — Control Channel Monitor RC (test)** | [English](README.md)
 
 Integração independente para OpenWebRX+ **1.2.133 e 1.2.134**, em Debian 13.
 Adiciona modos NEO sem substituir os decodificadores originais.
@@ -15,7 +17,7 @@ Adiciona modos NEO sem substituir os decodificadores originais.
 | D-STAR NEO | Áudio, indicativos e diagnóstico D-PRS | Confirmado |
 | TETRA NEO | Rede, quatro slots físicos, áudio da chamada selecionada, qualidade | Confirmado; não possui quatro áudios independentes |
 | dPMR NEO | Áudio mono e painel | Painel confirmado; RF pendente |
-| AUTO DETECT | Diagnóstico auxiliar, seleção manual | Operação confirmada; cobertura individual pendente |
+| AUTO DETECT | Diagnóstico auxiliar e painel de controle, seleção manual | P25 FDMA e Protocol Lock confirmados em campo; demais protocolos pendentes |
 
 M17 original permanece disponível. Não implementa quebra de criptografia,
 seguimento de trunking nem rastreamento de terceiros. GPS DMR/P25 requer
@@ -36,7 +38,7 @@ sudo bash doctor.sh
 ```
 
 O bootstrap usa fontes fixadas, instala dependências apt de compilação e
-mantém três runtimes em /opt. Não configura repositórios apt nem sobrescreve
+mantém quatro runtimes em /opt. Não configura repositórios apt nem sobrescreve
 prefixos existentes. Não execute em uma instalação já existente. O dry-run
 do bootstrap apenas exibe o plano; ainda não é uma homologação real.
 
@@ -64,6 +66,6 @@ não altera esse limite. Consulte [SECURITY](SECURITY.md).
 Base v0.13 validada em campo com DMR/P25 P1/TETRA e encerramento de processo.
 Regressões offline em ambas as versões do OpenWebRX+; não substituem recepção
 RF real. A homologação integral do bootstrap Debian 13, quatro sessões reais,
-execução do CI no GitHub e teste prolongado permanecem pendentes da v1.0.
+e teste prolongado permanecem pendentes da v1.0. Consulte o GitHub Actions para o resultado atual do CI.
 Na ressintonia dentro do mesmo modo NEO poderá ser necessário alternar FM →
 NEO para renovar o estado. Versões não suportadas são recusadas.
