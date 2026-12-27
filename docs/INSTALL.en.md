@@ -1,4 +1,4 @@
-# Installation, upgrade and rollback (0.99.1 RC)
+# Installation, upgrade and rollback (0.99.2 RC)
 
 ## Requirements
 Debian 13, OpenWebRX+ 1.2.133 or 1.2.134, operational SDR and native audio,
@@ -31,7 +31,7 @@ sudo bash build-control-monitor.sh /opt/dsd-neo-src /opt/dsd-neo-runtime/deps
 ```
 Only proceed when the build probes pass.
 
-## Upgrade from 0.13.0 / 0.99.0 (LAB)
+## Upgrade from 0.13.0 / 0.99.0 / 0.99.1 (LAB)
 Record existing manifest binary paths and installed config limits/gain.
 Extract the candidate into a **different** directory (do not overwrite
 the previous installation). Run from the previous release directory:
