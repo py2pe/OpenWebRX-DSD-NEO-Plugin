@@ -25,7 +25,7 @@ commit=d2f02d879de8e135577a4864c8c90cdcbb75eb0c
 root=/usr/lib/python3/dist-packages
 state=/var/lib/openwebrx-dsd-neo-plugin
 registry=/etc/openwebrx-dsd-neo/gps_radios.json
-prefixes=("$src" "$base" /opt/dsd-neo-stereo-runtime /opt/dsd-neo-p25p2-runtime /opt/dsd-neo-tetra-runtime-v0.9.3 /opt/dsd-neo-control-runtime-v0.99.1 "$state")
+prefixes=("$src" "$base" /opt/dsd-neo-stereo-runtime /opt/dsd-neo-p25p2-runtime /opt/dsd-neo-tetra-runtime-v0.9.3 /opt/dsd-neo-control-runtime-v0.99.2 "$state")
 echo "Fresh installation plan, DSD-NEO commit $commit, jobs=$jobs"
 echo "1. Verify Debian 13, OpenWebRX+ 1.2.133/1.2.134, and unused runtime paths."
 if [[ -n "$owrx_version" ]]; then
