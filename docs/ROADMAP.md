@@ -54,3 +54,5 @@ exige refatoração upstream e não bloqueia v1.0.
 - Release candidate pública somente após revisão; instalação num servidor
   novo sem arquivos atuais, validação de áudio, metadata, reboot, rollback
   e simultaneidade antes da tag v1.0.
+
+- v0.99.2 RC: monitor de anúncios de canais de voz e alocações TETRA; build e atualização do laboratório aprovados, próxima etapa instalação limpa.
