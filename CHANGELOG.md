@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.99.1 — Control Channel Monitor (release candidate)
+- Add isolated control monitor runtime, schema 1 checked evidence and network identity.
+- Detect DMR Tier III TSCC, P25 FDMA TSBK, P25 TDMA LCCH and TETRA main carrier.
+- Report generic validated DMR signaling without guessing a dedicated channel.
+- Lock the active analysis stage while fresh control evidence persists.
+- Retain original manual-mode audio/GPS and session constraints.
+- Full isolated runtime build and authenticated silence probes passed on the existing lab host; upgrade from v0.13.0 on OpenWebRX+ 1.2.134 and P25 FDMA control/Protocol Lock confirmed by the operator. Clean-host installation and remaining RF tests pending.
+
 ## 0.99.0 — Release candidate
 - Freeze v0.13 runtime behavior, mode names, panels and GPS policy.
 - Add bilingual install and operating documentation, credits and source pins.
