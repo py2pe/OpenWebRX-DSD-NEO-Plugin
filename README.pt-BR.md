@@ -1,8 +1,8 @@
 # OpenWebRX-DSD-NEO-Plugin
 
-Release candidate pública; consulte [Control Channel Monitor](docs/CONTROL-MONITOR.pt-BR.md) para detalhes e limitações.
+Release candidate pública, com build, atualização e aceite do operador no laboratório existente; homologação de todos os protocolos e instalação limpa ainda pendentes. Consulte [Voice Channel Monitor](docs/VOICE-MONITOR.pt-BR.md) para detalhes e limitações.
 
-**0.99.1 — Control Channel Monitor RC (test)** | [English](README.md)
+**0.99.2 — Voice Channel Monitor RC (lab)** | [English](README.md)
 
 Integração independente para OpenWebRX+ **1.2.133 e 1.2.134**, em Debian 13.
 Adiciona modos NEO sem substituir os decodificadores originais.
@@ -17,7 +17,7 @@ Adiciona modos NEO sem substituir os decodificadores originais.
 | D-STAR NEO | Áudio, indicativos e diagnóstico D-PRS | Confirmado |
 | TETRA NEO | Rede, quatro slots físicos, áudio da chamada selecionada, qualidade | Confirmado; não possui quatro áudios independentes |
 | dPMR NEO | Áudio mono e painel | Painel confirmado; RF pendente |
-| AUTO DETECT | Diagnóstico auxiliar e painel de controle, seleção manual | P25 FDMA e Protocol Lock confirmados em campo; demais protocolos pendentes |
+| AUTO DETECT | Diagnóstico auxiliar e painel de controle, seleção manual | Controle P25 FDMA confirmado na v0.99.1; novo painel aceito pelo operador na v0.99.2; cobertura RF detalhada pendente |
 
 M17 original permanece disponível. Não implementa quebra de criptografia,
 seguimento de trunking nem rastreamento de terceiros. GPS DMR/P25 requer
