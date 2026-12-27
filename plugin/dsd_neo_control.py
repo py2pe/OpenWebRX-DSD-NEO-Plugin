@@ -3,6 +3,9 @@
 import time
 
 TTL = 7.0
+CHANNEL_RECENT = 10.0
+CHANNEL_HISTORY = 120.0
+CHANNEL_MAX = 24
 PROOFS = {"DMR": ("dmr_tscc", "dmr_signal"), "P25 P1": ("p25_tsbk",),
           "P25 P2": ("p25_lcch",), "TETRA": ("tetra_main",)}
 FAMILY = {"DMR":1, "P25 P1":2, "P25 P2":2, "TETRA":6}
@@ -28,6 +31,7 @@ class ControlEvidence:
         self.network={}
         self.sync=None
         self.role=None
+        self.channels={}
 
     def clear(self):
         self.context=None
@@ -37,6 +41,7 @@ class ControlEvidence:
         self.network={}
         self.sync=None
         self.role=None
+        self.channels.clear()
 
     def consume(self, msg, protocol):
         d=msg.get("owrx_control")
@@ -79,16 +84,63 @@ class ControlEvidence:
             if cc!=self.frequency:
                 self.observed.clear()
                 self.deltas.clear()
+                self.channels.clear()
                 return
         if protocol=="TETRA":
             t=msg.get("owrx_tetra")
             if not isinstance(t,dict) or t.get("schema")!=2 or t.get("mode")!=1 or self.network.get("control_hz")!=self.frequency:
                 self.observed.clear()
                 self.deltas.clear()
+                self.channels.clear()
                 return
         if protocol=="DMR" and self.network.get("control_hz")!=self.frequency:
             self.observed.pop("dmr_tscc",None)
             self.deltas.pop("dmr_tscc",None)
+
+        self._channels(d, protocol, now)
+
+    def _channels(self, d, protocol, now):
+        # Native snapshots are complete, bounded inventories. Replays may not
+        # extend a row's lifetime. Late IDEN resolution may fill a frequency.
+        rows=d.get("channels")
+        if type(d.get("channels_schema")) is not int or d["channels_schema"]!=1 or not isinstance(rows,list) or len(rows)>CHANNEL_MAX:
+            self.channels.clear()
+            return
+        allowed={1} if protocol.startswith("P25") else {2,3,4} if protocol=="DMR" else {5}
+        next_rows={}
+        for row in rows:
+            if not isinstance(row,dict):
+                continue
+            k,ch,slot,slots,hz,seq=(row.get(f) for f in ("kind","channel","slot","slots","hz","seq"))
+            if (not uint(k,5) or k not in allowed or not uint(ch,65534) or not uint(slot,15)
+                or not uint(slots,4) or not uint(hz,6000000000) or not uint(seq) or not seq):
+                continue
+            if k==1:
+                if slots not in (0,1,2,4) or (slots<=1 and slot!=0) or (slots>1 and not 1<=slot<=slots):
+                    continue
+                if (slots==0)!=(hz==0):
+                    continue
+            elif k in (2,3,4):
+                if not ch or ch>({2:4094,3:15,4:16}[k]) or slot not in (1,2) or slots!=0:
+                    continue
+            elif ch>4095 or not slot or not hz or slots!=0:
+                continue
+            key=(k,ch,0 if k==1 else slot)
+            old=self.channels.get(key)
+            if key in next_rows or (old and seq<old[0]["seq"]):
+                continue
+            seen=old[1] if old and seq==old[0]["seq"] else now
+            clean=dict(kind=k,channel=ch,slot=slot,slots=slots,hz=hz,seq=seq)
+            next_rows[key]=(clean,seen)
+        self.channels=next_rows
+
+    def _channel_snapshot(self, now):
+        rows=[]
+        for row,seen in self.channels.values():
+            age=now-seen
+            if 0<=age<=CHANNEL_HISTORY:
+                rows.append(dict(row,age_ms=int(age*1000),recent=age<=CHANNEL_RECENT))
+        return sorted(rows,key=lambda r:(not r["recent"],r["kind"],r["channel"],r["slot"]))
 
     def snapshot(self):
         if self.sync is None:
@@ -99,5 +151,6 @@ class ControlEvidence:
                 role="control_signaling" if key=="dmr_signal" else "control"
                 return dict(protocol=self.sync,role=role,evidence=key,
                             frames=self.counters[key],network=dict(self.network),
-                            age_ms=int((now-self.observed[key])*1000))
+                            age_ms=int((now-self.observed[key])*1000),
+                            channels=self._channel_snapshot(now))
         return None
