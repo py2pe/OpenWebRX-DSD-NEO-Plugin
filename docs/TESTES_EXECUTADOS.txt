@@ -8,4 +8,9 @@ Laboratório existente, OpenWebRX+ 1.2.134: build integral isolado, provas de
 loopback IQ/TETRA e API control/channels com silêncio (-fa e -fT) aprovados.
 Atualização 0.99.1 → 0.99.2, serviço ativo e doctor/check sem conflitos;
 registro GPS válido e runtimes manuais intactos. Aceite do operador recebido.
-Cobertura RF por protocolo, áudio/GPS/sessões reais e instalação limpa pendentes.
+Na etapa RC, cobertura RF por protocolo, áudio/GPS/sessões reais e instalação limpa estavam pendentes.
+
+Após a RC: instalação limpa integral em Debian 13 / OpenWebRX+ 1.2.133,
+com compilação dos runtimes, probes sintéticos e verificação de integridade
+concluídos. Operador confirmou funcionamento e autorizou release estável.
+A v1.0.0 mantém os runtimes da RC; altera metadados, cache e documentação.
