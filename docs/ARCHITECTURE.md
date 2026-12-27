@@ -1,4 +1,4 @@
-# Current architecture (0.99.0)
+# Current architecture (0.99.1)
 
 OpenWebRX+'s existing per-client DSP selects a fixed RF channel. Modes are
 registered through installer transformations of modes.py, dsp.py and
@@ -9,7 +9,7 @@ feature.py; no native decoder is replaced.
 - P25 P2: 48 kHz complex float IQ through local loopback IQ TCP.
 - TETRA: 72 kHz IQ through loopback; one selected mono audio path.
 - AUTO DETECT: 72 kHz IQ, alternating bounded probes, silent output and
-  confidence metadata; does not switch modes automatically.
+  confidence metadata and schema 1 validated control signaling; remains in the stage while control evidence is fresh. Does not switch modes or tune automatically.
 - Output: 8 kHz PCM mono or stereo (DMR and P25 P2), using existing
   OpenWebRX client audio pipeline. DMR slots route to separate sides.
 - Telemetry: per-process authenticated local TCP JSON API; normalized
@@ -23,8 +23,8 @@ feature.py; no native decoder is replaced.
 - Install transaction: validate supported version, CLI, proof hashes and
   patch anchors; stage backups and manifest, verify installed hashes,
   restore on failure and refuse conflicting admin modifications.
-- Source builds: three independent prefixes for strict stereo, P25 P2
-  and TETRA telemetry, plus base upstream/dependency prefix. See SOURCE-PINS.
+- Source builds: four independent prefixes for strict stereo, P25 P2,
+  TETRA telemetry and AUTO DETECT control monitoring, plus base upstream/dependency prefix. See SOURCE-PINS.
 
 Earlier ARQUITETURA.md and V0.* documents are historical design records;
 the current code and installation guide supersede them.
