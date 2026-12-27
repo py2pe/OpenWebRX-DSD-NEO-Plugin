@@ -132,3 +132,35 @@ class WorkerTests(unittest.TestCase):
             self.assertTrue(all(p.poll() is not None for p in SyntheticTelemetry.processes))
             self.assertFalse(module._reserved)
             self.assertFalse(any(t.is_alive() for t in module._threads))
+
+
+class LockTests(unittest.TestCase):
+    def test_control_lock_and_expiration(self):
+        control_module=sys.modules["csdr.module.dsd_neo_control"]
+        class ProofTelemetry(SyntheticTelemetry):
+            processes=[]
+            def start(self,proc):
+                super().start(proc)
+                for n in (0,2):
+                    self.cb(dict(type="system",synctype=0,owrx_control=dict(schema=1,epoch=1,family=2,p25_tsbk=n,p25_lcch=0)))
+        module=detect.DetectNeoModule()
+        module.reader,module.writer,module.metaWriter=Reader(),Writer(),Writer()
+        module.setDialFrequency(400000000);module._hold=0
+        with patch.object(detect,"Telemetry",ProofTelemetry),patch.object(detect,"STAGES",(("auto","-fa",.2),("tetra","-fT",.2))),patch.object(control_module,"TTL",1.2):
+            module.start()
+            try:
+                end=time.monotonic()+3
+                while not ProofTelemetry.processes and time.monotonic()<end: time.sleep(.02)
+                start=time.monotonic()
+                while time.monotonic()-start<.55:
+                    module.reader.q.put(bytes(720));time.sleep(.04)
+                self.assertEqual(module._phase,"auto")
+                self.assertEqual(len(ProofTelemetry.processes),1)
+                end=time.monotonic()+3
+                while len(ProofTelemetry.processes)<2 and time.monotonic()<end:
+                    module.reader.q.put(bytes(720));time.sleep(.04)
+                self.assertGreaterEqual(len(ProofTelemetry.processes),2)
+            finally:
+                module.stop()
+            self.assertTrue(all(p.poll() is not None for p in ProofTelemetry.processes))
+            self.assertFalse(module._reserved)
