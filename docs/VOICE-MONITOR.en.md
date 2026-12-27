@@ -34,4 +34,4 @@ to upgrade and preserve existing parameters. Full isolated native compilation, a
 upgrade passed in the existing OpenWebRX+ 1.2.134 lab. The operator
 accepted the result; protocol-specific RF evidence and real audio/GPS/
 concurrency regressions remain pending. Offline C harnesses test extracted
-logic and patch anchors. Next: test a clean Debian 13 installation.
+logic and patch anchors. Clean Debian 13 installation with OpenWebRX+ 1.2.133 subsequently passed and the operator approved stable publication. The v1.0.0 plugin retains this tested runtime unchanged.
