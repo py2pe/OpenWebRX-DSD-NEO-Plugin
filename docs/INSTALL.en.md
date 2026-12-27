@@ -1,4 +1,4 @@
-# Installation, upgrade and rollback (0.99.0 RC)
+# Installation, upgrade and rollback (0.99.1 RC)
 
 ## Requirements
 Debian 13, OpenWebRX+ 1.2.133 or 1.2.134, operational SDR and native audio,
@@ -25,10 +25,16 @@ on success; start manually if inactive. A failure may leave source and
 partial build directories. Apt packages and build trees are not reverted by
 uninstall. If preflight fails, investigate before retrying.
 
-## Upgrade from 0.13
+Before uninstalling the old LAB package, build the additional runtime from the new package:
+```sh
+sudo bash build-control-monitor.sh /opt/dsd-neo-src /opt/dsd-neo-runtime/deps
+```
+Only proceed when the build probes pass.
+
+## Upgrade from 0.13.0 / 0.99.0 (LAB)
 Record existing manifest binary paths and installed config limits/gain.
 Extract the candidate into a **different** directory (do not overwrite
-0.13). Run from the previous release directory:
+the previous installation). Run from the previous release directory:
 ```bash
 sudo bash check.sh
 sudo bash uninstall.sh
@@ -46,8 +52,8 @@ sudo bash doctor.sh
 Stop if any step reports a conflict. Reuse previous customized
 `--binary`, `--p25p2-binary`, `--tetra-binary`, `--max-sessions`,
 `--nxdn-gain-db` and `--no-metadata` settings. Default binary prefixes
-match the historical builds. No recompilation needed. Refresh browser
-(Ctrl+F5). Leave GPS registry intact and keep release 0.13 available.
+match the historical builds. No recompilation of the three manual-mode runtimes is needed. Refresh browser
+(Ctrl+F5). Leave GPS registry intact and keep the previous release available.
 
 ## Remove or roll back
 From the installed release's directory run dry-run uninstall, stop service,
