@@ -25,7 +25,7 @@ commit=d2f02d879de8e135577a4864c8c90cdcbb75eb0c
 root=/usr/lib/python3/dist-packages
 state=/var/lib/openwebrx-dsd-neo-plugin
 registry=/etc/openwebrx-dsd-neo/gps_radios.json
-prefixes=("$src" "$base" /opt/dsd-neo-stereo-runtime /opt/dsd-neo-p25p2-runtime /opt/dsd-neo-tetra-runtime-v0.9.3 "$state")
+prefixes=("$src" "$base" /opt/dsd-neo-stereo-runtime /opt/dsd-neo-p25p2-runtime /opt/dsd-neo-tetra-runtime-v0.9.3 /opt/dsd-neo-control-runtime-v0.99.1 "$state")
 echo "Fresh installation plan, DSD-NEO commit $commit, jobs=$jobs"
 echo "1. Verify Debian 13, OpenWebRX+ 1.2.133/1.2.134, and unused runtime paths."
 if [[ -n "$owrx_version" ]]; then
@@ -34,7 +34,7 @@ else
     echo "   OpenWebRX+ must already be installed from its official source."
 fi
 echo "2. Install upstream build dependencies and compile pinned source into $base (including isolated mbelib)."
-echo "3. Build isolated stereo, P25 Phase 2 and TETRA runtimes."
+echo "3. Build isolated stereo, P25 Phase 2, TETRA and control-monitor runtimes."
 echo "4. Preserve existing GPS registry or initialize an empty one; verify installer dry-run."
 echo "5. Stop OpenWebRX only if active, apply reversible plugin, restore prior service state."
 if (( ! apply )); then echo "Dry run: no network, package or file changes."; exit 0; fi
@@ -76,6 +76,7 @@ export JOBS="$jobs" DSD_NEO_BUILD_JOBS="$jobs"
 bash build-stereo.sh "$src" "$deps"
 bash build-p25p2.sh "$src" "$deps"
 bash build-tetra-monitor.sh "$src" "$deps"
+bash build-control-monitor.sh "$src" "$deps"
 if [[ ! -e "$registry" && ! -L "$registry" ]]; then bash gps-manager.sh init; fi
 bash gps-manager.sh status
 bash install.sh
