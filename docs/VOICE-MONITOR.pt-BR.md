@@ -57,4 +57,4 @@ sessões, áudio manual e GPS. A compilação integral, probes de silêncio aute
 no laboratório OpenWebRX+ 1.2.134. O operador aprovou o resultado; ainda
 faltam evidências RF discriminadas por protocolo e homologação integral de
 áudio/GPS/sessões reais. Os testes C offline compilam um harness extraído.
-A próxima etapa é testar bootstrap em Debian 13 novo.
+O bootstrap integral em Debian 13 novo com OpenWebRX+ 1.2.133 foi concluído e aprovado pelo operador. A versão estável 1.0.0 conserva este runtime sem mudanças.
