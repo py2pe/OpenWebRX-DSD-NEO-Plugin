@@ -37,6 +37,7 @@ cfg.ENABLE_METADATA = True
 cfg.GPS_REGISTRY = "/nonexistent/registry.json"
 cfg.P25P2_BINARY = cfg.BINARY
 cfg.TETRA_BINARY = cfg.BINARY
+cfg.CONTROL_BINARY = cfg.BINARY
 cfg.NXDN_GAIN_DB = 3
 sys.modules.update({"csdr.module": mod, "pycsdr.types": fmt,
                     "csdr.module.dsd_neo_config": cfg})
@@ -44,6 +45,10 @@ gps_spec = importlib.util.spec_from_file_location("csdr.module.dsd_neo_gps", BAS
 gps = importlib.util.module_from_spec(gps_spec)
 sys.modules[gps_spec.name] = gps
 gps_spec.loader.exec_module(gps)
+control_spec = importlib.util.spec_from_file_location("csdr.module.dsd_neo_control", BASE / "plugin/dsd_neo_control.py")
+control = importlib.util.module_from_spec(control_spec)
+sys.modules[control_spec.name] = control
+control_spec.loader.exec_module(control)
 meta_spec = importlib.util.spec_from_file_location("csdr.module.dsd_neo_meta", BASE / "plugin/dsd_neo_meta.py")
 meta = importlib.util.module_from_spec(meta_spec)
 sys.modules[meta_spec.name] = meta
