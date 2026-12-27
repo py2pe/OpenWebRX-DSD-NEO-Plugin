@@ -1,0 +1,13 @@
+const assert=require("node:assert/strict"),vm=require("node:vm"),fs=require("node:fs"),path=require("node:path");
+const ctx={window:{}};
+vm.runInNewContext(fs.readFileSync(path.join(__dirname,"../plugin/dsdneo-gps-ui.js"),"utf8"),ctx);
+const show=ctx.window.NeoGpsDiagnostics,baseline=ctx.window.NeoGpsBaseline;
+const d={counts:{valid_hidden:2,sequence_gap:1,duplicate_report:1},formats:{LRRP:2},last:"duplicate_report"};
+assert.match(show(d),/Relatórios GPS: 3/);
+assert.match(show(d),/Formatos válidos: LRRP: 2/);
+assert.match(show(d),/Lacuna na telemetria GPS/);
+assert.match(show(d,baseline(d)),/Nenhum relatório/);
+const e={counts:{valid_hidden:3,sequence_gap:1,duplicate_report:1},formats:{LRRP:3,garbage:123},last:"valid_hidden"};
+assert.match(show(e,baseline(d)),/Formatos válidos: LRRP: 1/);
+assert.doesNotMatch(show(e,baseline(d)),/garbage|Lacuna/);
+console.log("GPS diagnostics, formats and clear baseline: OK");

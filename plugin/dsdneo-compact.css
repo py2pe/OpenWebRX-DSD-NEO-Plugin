@@ -1,0 +1,28 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later
+ * Compact mode selector. Scoped to Modes; no change to other panels.
+ */
+#openwebrx-section-modes + .openwebrx-section:not(.closed) {
+    max-height: 26rem;
+    max-height: min(38vh, 26rem);
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+}
+#openwebrx-section-modes + .openwebrx-section .openwebrx-modes-grid {
+    gap: 3px;
+    margin: 0;
+}
+#openwebrx-section-modes + .openwebrx-section .openwebrx-modes-grid > .openwebrx-demodulator-button {
+    box-sizing: border-box;
+    flex: 1 0 auto;
+    max-width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 20px;
+    padding: 2px 4px;
+    margin: 0;
+    font-size: 12px;
+    line-height: 16px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}

@@ -1,0 +1,35 @@
+name: Offline regression tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        owrx: ["1.2.133", "1.2.134"]
+    steps:
+      - name: Check out plugin
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Fetch exact upstream source revisions
+        env:
+          OWRX_TAG: ${{ matrix.owrx }}
+        run: bash ci/fetch-upstream.sh "$OWRX_TAG" "$RUNNER_TEMP/upstream"
+      - name: Test Python, native C harnesses, JS and shell syntax
+        run: |
+          bash ci/run-tests.sh "$RUNNER_TEMP/upstream/openwebrx" \
+            "$RUNNER_TEMP/upstream/dsd-neo" \
+            "$RUNNER_TEMP/upstream/dsd-neo/src/core/audio/dsd_audio2.c" \
+            "$RUNNER_TEMP/upstream/dsd-neo/src/core/audio/p25p2_playout.c"
+      - name: Extended synthetic session churn
+        env:
+          NEO_STRESS_CYCLES: "40"
+          PYTHONPATH: tests
+        run: python3 -m unittest test_stability.StabilityTests.test_four_mixed_sessions_repeated
