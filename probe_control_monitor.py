@@ -56,9 +56,9 @@ def run(binary, flag):
                         t=msg.get("owrx_control",{})
                         if not t: continue
                         keys=("dmr_signal","dmr_tscc","p25_tsbk","p25_lcch","tetra_main")
-                        if t.get("schema")!=1 or any(type(t.get(k)) is not int or t[k]!=0 for k in keys):
+                        if t.get("schema")!=1 or t.get("channels_schema")!=1 or t.get("channels")!=[] or any(type(t.get(k)) is not int or t[k]!=0 for k in keys):
                             raise RuntimeError("control schema unavailable or false evidence on silence")
-                        print("Control schema 1 / silence:",flag,"OK")
+                        print("Control schema 1 + channels schema 1 / silence:",flag,"OK")
                         return
                 raise RuntimeError("TETRA system telemetry timed out")
         finally:
