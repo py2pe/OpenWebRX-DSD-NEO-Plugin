@@ -1,4 +1,4 @@
-# Current architecture (0.99.2)
+# Current architecture (1.0.0)
 
 OpenWebRX+'s existing per-client DSP selects a fixed RF channel. Modes are
 registered through installer transformations of modes.py, dsp.py and
