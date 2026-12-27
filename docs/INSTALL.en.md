@@ -1,4 +1,4 @@
-# Installation, upgrade and rollback (0.99.2 RC)
+# Installation, upgrade and rollback (1.0.0)
 
 ## Requirements
 Debian 13, OpenWebRX+ 1.2.133 or 1.2.134, operational SDR and native audio,
@@ -25,15 +25,15 @@ on success; start manually if inactive. A failure may leave source and
 partial build directories. Apt packages and build trees are not reverted by
 uninstall. If preflight fails, investigate before retrying.
 
-Before uninstalling the old LAB package, build the additional runtime from the new package:
+Only if upgrading from releases older than 0.99.2, build the additional runtime before uninstalling the previous package:
 ```sh
 sudo bash build-control-monitor.sh /opt/dsd-neo-src /opt/dsd-neo-runtime/deps
 ```
-Only proceed when the build probes pass.
+Only proceed when the build probes pass. For 0.99.2 installations, reuse the tested control runtime at /opt/dsd-neo-control-runtime-v0.99.2; no rebuild or fresh bootstrap is required. Staying on the working 0.99.2 installation is also fine.
 
-## Upgrade from 0.13.0 / 0.99.0 / 0.99.1 (LAB)
+## Upgrade from 0.13.0 / 0.99.0 / 0.99.1 / 0.99.2
 Record existing manifest binary paths and installed config limits/gain.
-Extract the candidate into a **different** directory (do not overwrite
+Extract the stable release into a **different** directory (do not overwrite
 the previous installation). Run from the previous release directory:
 ```bash
 sudo bash check.sh
